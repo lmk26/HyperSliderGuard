@@ -17,15 +17,14 @@
 
 ## 已测试环境与版本
 
-| 项目 | 已验证版本 |
-| --- | --- |
-| **模块版本** | `1.0.0` (`versionCode: 100`) |
-| **测试机型** | Xiaomi 14 (`houji` / `23127PN0CC`) |
-| **Android 版本** | Android 16 (API 36) |
-| **系统版本** | HyperOS 3.0 (`OS3.0.307.0.WNCCNXM`) |
-| **框架环境** | LSPosed `v2.2.1 (7912)` |
-| **模块 API** | LibXposed API `102.0.0`（保留 Legacy Xposed API `82` 兼容兜底） |
-| **宿主插件** | `miui.systemui.plugin`（由 `com.android.systemui` 动态加载） |
+当前版本为 **1.0.1**（`versionCode = 101`）。以下记录均来自 Xiaomi 14（`houji` / `23127PN0CC`）。
+
+| 系统版本 | Android 版本 | 真机验证记录 |
+| --- | --- | --- |
+| HyperOS 4（`OS4.0.2.0.XNCCNXM`） | Android 17（API 37） | 通过 LSPosed Modern API 102 验证兼容修复。亮度条和音量条均按 1000 ms 自定义时长触发。 |
+| HyperOS 3（`OS3.0.307.0.WNCCNXM`） | Android 16（API 36） | 模块 1.0.0 曾在 LSPosed `v2.2.1 (7912)` 上验证。1.0.1 已通过旧插件路径匹配回归测试。 |
+
+模块使用 LibXposed API `102.0.0`，并保留 Legacy Xposed API `82` 兼容入口。
 
 ## 使用方法
 
@@ -36,7 +35,7 @@
 
 ## 实现原理
 
-1. 在 `com.android.systemui` 中 Hook `BaseDexClassLoader` 构造函数，捕获动态加载的 `miui.systemui.plugin` 插件 `ClassLoader`。
+1. 在 `com.android.systemui` 中 Hook `BaseDexClassLoader` 构造函数，捕获动态加载的 `miui.systemui.plugin` 插件 `ClassLoader`。 Modern 和 Legacy 入口均支持包含旧包名 `miui.systemui.plugin` 的路径，以及 HyperOS 4 上文件名为 `MIUISystemUIPlugin.apk` 的系统插件。
 2. Hook `BrightnessSliderController` 与 `VolumeSliderController` 的 `onBindViewHolder` / `setListening`，通过 `getSlider()` 分别标记亮度与音量 `VerticalSeekBar` 实例。
 3. 在 `ViewTouchAnim$gestureListener$1.onLongPress` 拦截原生 400 ms 长按（禁用模式下同时在 `View.performLongClick` 兜底）。
 4. 自定义时长模式下，在 `ViewTouchAnim.onTouchEvent` 使用主线程 `Handler.postDelayed` 计时，并基于 `rawX` / `rawY` 位移判断是否取消，避免滑动调节时误触发。

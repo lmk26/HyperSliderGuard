@@ -76,7 +76,7 @@ class HookEntry : IXposedHookLoadPackage {
             object : XC_MethodHook() {
                 override fun afterHookedMethod(param: MethodHookParam) {
                     val dexPath = param.args?.firstOrNull() as? String ?: return
-                    if (!dexPath.contains(PLUGIN_PACKAGE_KEYWORD)) {
+                    if (!isSystemUiPluginDexPath(dexPath)) {
                         return
                     }
                     val cl = param.thisObject as? ClassLoader ?: return
@@ -274,7 +274,6 @@ class HookEntry : IXposedHookLoadPackage {
     companion object {
         private const val TAG = "HyperSliderGuard"
         private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
-        private const val PLUGIN_PACKAGE_KEYWORD = "miui.systemui.plugin"
         private const val CLASS_BRIGHTNESS_CONTROLLER =
             "miui.systemui.controlcenter.panel.main.brightness.BrightnessSliderController"
         private const val CLASS_VOLUME_CONTROLLER =

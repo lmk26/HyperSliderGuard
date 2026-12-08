@@ -17,15 +17,14 @@ An Xposed/LSPosed module for **Xiaomi HyperOS Control Center** that disables the
 
 ## Tested Environment
 
-| Item | Verified Version |
-| --- | --- |
-| **Module Version** | `1.0.0` (`versionCode: 100`) |
-| **Device** | Xiaomi 14 (`houji` / `23127PN0CC`) |
-| **Android Version** | Android 16 (API 36) |
-| **OS Build** | HyperOS 3.0 (`OS3.0.307.0.WNCCNXM`) |
-| **Xposed Framework** | LSPosed `v2.2.1 (7912)` |
-| **Xposed API** | LibXposed API `102.0.0` (with Legacy Xposed API `82` fallback) |
-| **Target Host Plugin** | `miui.systemui.plugin` (dynamically loaded by `com.android.systemui`) |
+The current version is **1.0.1** (`versionCode = 101`). Both builds below were tested on a Xiaomi 14 (`houji` / `23127PN0CC`).
+
+| OS build | Android version | Verification |
+| --- | --- | --- |
+| HyperOS 4 (`OS4.0.2.0.XNCCNXM`) | Android 17 (API 37) | The compatibility fix was tested with LSPosed Modern API 102. Both sliders opened their detail panels after the configured 1000 ms delay. |
+| HyperOS 3 (`OS3.0.307.0.WNCCNXM`) | Android 16 (API 36) | Module 1.0.0 was tested with LSPosed `v2.2.1 (7912)`. The legacy plugin path also passed a matching regression check for 1.0.1. |
+
+The module uses LibXposed API `102.0.0` and retains the Legacy Xposed API `82` entry point.
 
 ## Usage
 
@@ -36,7 +35,7 @@ An Xposed/LSPosed module for **Xiaomi HyperOS Control Center** that disables the
 
 ## How It Works
 
-1. Hooks `BaseDexClassLoader` constructors inside `com.android.systemui` to capture the dynamically loaded `miui.systemui.plugin` `ClassLoader`.
+1. Hooks `BaseDexClassLoader` constructors inside `com.android.systemui` to capture the dynamically loaded `miui.systemui.plugin` `ClassLoader`. Both the Modern and Legacy entry points recognize paths containing `miui.systemui.plugin` and the system plugin filename `MIUISystemUIPlugin.apk` used on HyperOS 4.
 2. Hooks `BrightnessSliderController` and `VolumeSliderController` (`onBindViewHolder`, `setListening`) to tag each `VerticalSeekBar` instance as Brightness or Volume.
 3. Intercepts `ViewTouchAnim$gestureListener$1.onLongPress` (and `View.performLongClick` as a fallback in disable mode) to block the native 400 ms trigger.
 4. In custom delay mode, schedules a main-thread `Handler` timer in `ViewTouchAnim.onTouchEvent` using `rawX` / `rawY` distance checks to avoid false triggers during slider dragging.

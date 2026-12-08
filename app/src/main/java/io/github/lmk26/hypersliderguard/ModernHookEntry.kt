@@ -98,7 +98,7 @@ class ModernHookEntry : XposedModule() {
                 hook(ctor).intercept { chain ->
                     val result = chain.proceed()
                     val dexPath = runCatching { chain.getArg(0) as? String }.getOrNull()
-                    if (dexPath != null && dexPath.contains(PLUGIN_PACKAGE_KEYWORD)) {
+                    if (dexPath != null && isSystemUiPluginDexPath(dexPath)) {
                         val cl = chain.thisObject as? ClassLoader
                         if (cl != null) {
                             log(Log.INFO, TAG, "捕获插件 ClassLoader: dexPath=$dexPath")
@@ -371,7 +371,6 @@ class ModernHookEntry : XposedModule() {
     companion object {
         private const val TAG = "HyperSliderGuard"
         private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
-        private const val PLUGIN_PACKAGE_KEYWORD = "miui.systemui.plugin"
         private const val CLASS_BRIGHTNESS_CONTROLLER =
             "miui.systemui.controlcenter.panel.main.brightness.BrightnessSliderController"
         private const val CLASS_VOLUME_CONTROLLER =
