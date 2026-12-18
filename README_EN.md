@@ -17,7 +17,7 @@ An Xposed/LSPosed module for **Xiaomi HyperOS Control Center** that disables the
 
 ## Tested Environment
 
-The current version is **1.0.1** (`versionCode = 101`). Both builds below were tested on a Xiaomi 14 (`houji` / `23127PN0CC`).
+The current version is **1.0.2** (`versionCode = 102`). Both builds below were tested on a Xiaomi 14 (`houji` / `23127PN0CC`).
 
 | OS build | Android version | Verification |
 | --- | --- | --- |

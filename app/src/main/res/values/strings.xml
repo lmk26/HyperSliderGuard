@@ -21,4 +21,8 @@
     <string name="btn_clear_logs">Clear Logs</string>
     <string name="toast_logs_copied">Diagnostic logs copied to clipboard</string>
     <string name="toast_logs_cleared">App logs cleared</string>
+    <string name="about_feedback">Feedback &amp; community</string>
+    <string name="about_feedback_summary">Join the community to report issues or share feedback</string>
+    <string name="about_feedback_loading">Loading link…</string>
+    <string name="about_feedback_failed">Failed to load link: %1$s</string>
 </resources>

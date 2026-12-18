@@ -4,12 +4,14 @@ import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
+import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
@@ -52,6 +54,7 @@ class MainActivity : Activity() {
     private var privateWarningView: TextView? = null
     private val sliderCards = mutableListOf<SliderCardViews>()
     private var isRefreshingUi = false
+    private var fetchingFeedback = false
 
     private val serviceObserver: (XposedService?) -> Unit = { service ->
         runOnUiThread {
@@ -158,6 +161,14 @@ class MainActivity : Activity() {
 
         rootLayout.addView(
             createLogCard(
+                cardColor = cardColor,
+                textPrimary = textPrimary,
+                textSecondary = textSecondary
+            )
+        )
+
+        rootLayout.addView(
+            createFeedbackCard(
                 cardColor = cardColor,
                 textPrimary = textPrimary,
                 textSecondary = textSecondary
@@ -634,6 +645,108 @@ class MainActivity : Activity() {
         card.addView(buttonRow)
 
         return card
+    }
+
+    private fun createFeedbackCard(
+        cardColor: Int,
+        textPrimary: Int,
+        textSecondary: Int
+    ): View {
+        val rippleAttr = TypedValue()
+        theme.resolveAttribute(android.R.attr.selectableItemBackground, rippleAttr, true)
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = GradientDrawable().apply {
+                setColor(cardColor)
+                cornerRadius = dp(16).toFloat()
+            }
+            foreground = getDrawable(rippleAttr.resourceId)
+            clipToOutline = true
+            isClickable = true
+            isFocusable = true
+            val pad = dp(16)
+            setPadding(pad, pad, pad, pad)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(4)
+                bottomMargin = dp(12)
+            }
+        }
+
+        val textContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1f
+            ).apply {
+                marginEnd = dp(12)
+            }
+        }
+
+        val titleView = TextView(this).apply {
+            text = getString(R.string.about_feedback)
+            setTextColor(textPrimary)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            typeface = Typeface.DEFAULT_BOLD
+        }
+        textContainer.addView(titleView)
+
+        val summaryView = TextView(this).apply {
+            text = getString(R.string.about_feedback_summary)
+            setTextColor(textSecondary)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setPadding(0, dp(4), 0, 0)
+        }
+        textContainer.addView(summaryView)
+
+        val arrowView = TextView(this).apply {
+            text = "›"
+            setTextColor(textSecondary)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
+        }
+
+        card.addView(textContainer)
+        card.addView(arrowView)
+
+        card.setOnClickListener {
+            if (fetchingFeedback) {
+                return@setOnClickListener
+            }
+            fetchingFeedback = true
+            summaryView.setText(R.string.about_feedback_loading)
+            RemoteConfig.fetchFeedbackUrl { url, error ->
+                fetchingFeedback = false
+                if (isFinishing || isDestroyed) {
+                    return@fetchFeedbackUrl
+                }
+                summaryView.setText(R.string.about_feedback_summary)
+                if (url != null) {
+                    openUrl(url)
+                } else {
+                    val detail = if (error.isNullOrEmpty()) "unknown" else error
+                    Toast.makeText(
+                        this,
+                        getString(R.string.about_feedback_failed, detail),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+
+        return card
+    }
+
+    private fun openUrl(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: Throwable) {
+            // 无可用浏览器时保持设置页可用
+        }
     }
 
     private fun createRadioButton(viewId: Int, label: String, textColor: Int): RadioButton {

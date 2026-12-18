@@ -20,8 +20,8 @@ android {
         applicationId = "io.github.lmk26.hypersliderguard"
         minSdk = 31
         targetSdk = 37
-        versionCode = 101
-        versionName = "1.0.1"
+        versionCode = 102
+        versionName = "1.0.2"
     }
 
     val storeFileName = localProps.getProperty("signing.storeFile")
